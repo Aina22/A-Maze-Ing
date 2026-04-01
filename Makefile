@@ -11,7 +11,7 @@ install:
 	$(PYTHON) -m venv $(VENV_DIR)
 	$(VENV_PIP) install --upgrade pip
 	$(VENV_PIP) install -r $(DEPENDENCIES)
-	$(VENV_PIP) install lib/mlx-2.2-py3-ubuntu-any.whl --force-reinstall
+	$(VENV_PIP) install lib/mlx-2.2-py3-none-any.whl --force-reinstall
 
 run:
 	$(VENV_PYTHON) $(MAIN)
