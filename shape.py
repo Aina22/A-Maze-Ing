@@ -32,7 +32,7 @@ class Shape:
 
     def draw_square(
             self, x: int, y: int, size: int, color: int,
-            border_color: int = None,
+            border_color: int = 0,
             border_thickness: int = 1
     ) -> None:
         if color is not None:

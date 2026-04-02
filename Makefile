@@ -39,7 +39,4 @@ lint-strict:
 	$(PYTHON) -m flake8 . --exclude=$(VENV_DIR)
 	$(PYTHON) -m mypy . --exclude=$(VENV_DIR) --strict
 
-freeze:
-	$(PACKAGE_MANAGER) freeze > requirements.txt
-
 .PHONY: install run debug clean lint lint-strict freeze

@@ -278,7 +278,7 @@ class Maze:
             color=wall_color
         )
 
-    def draw_base(self, partial: bool = False, gen_state: dict = None) -> None:
+    def draw_base(self, partial: bool = False, gen_state: dict = {}) -> None:
         app = self.app
         tile = self.tile
         ep = max(2, tile // 8)
@@ -300,7 +300,7 @@ class Maze:
         self,
         entry: tuple,
         exit_: tuple,
-        path_progress: int = None
+        path_progress: int = 0
     ) -> None:
         app = self.app
         tile = self.tile
