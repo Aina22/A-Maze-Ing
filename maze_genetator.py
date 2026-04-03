@@ -314,7 +314,7 @@ class Maze:
         if self.show_path and self.path:
             pt = max(2, tile // 3)
             off = (tile - pt) // 2
-            if path_progress is not None:
+            if path_progress != 0:
                 path_to_draw = self.path[:path_progress]
             else:
                 path_to_draw = self.path
@@ -369,5 +369,3 @@ class Maze:
                     r1, c1 = self.path[i + 1]
                     directions.append(dir_map.get((r1 - r0, c1 - c0), '?'))
                 f.write(''.join(directions) + '\n')
-
-        print(f"✓ Maze exported to {filename}")
