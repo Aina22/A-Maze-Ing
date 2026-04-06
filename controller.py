@@ -1,6 +1,7 @@
 import application
 import maze_genetator
 import animation
+from typing import Any
 
 
 class Controller:
@@ -8,7 +9,7 @@ class Controller:
             self, app: application.App,
             maze: maze_genetator.Maze,
             animator: animation.Animator,
-            entry: tuple, exit_: tuple
+            entry: tuple[int, int], exit_: tuple[int, int]
     ) -> None:
         self.app = app
         self.maze = maze
@@ -18,7 +19,7 @@ class Controller:
         self.start = (entry[0], entry[1])
         self.end = (exit_[0], exit_[1])
 
-    def on_key(self, keycode: int, data) -> int:
+    def on_key(self, keycode: int, data: Any) -> int:
         if keycode in [49, 65436]:
             self.animator.run_generate()
             self.maze.solve(self.start, self.end)

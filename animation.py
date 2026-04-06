@@ -4,7 +4,6 @@ import time
 import math
 import utils
 
-from typing import Tuple
 from functions import lerp_color
 
 
@@ -13,8 +12,8 @@ class Animator:
             self,
             app: application.App,
             maze: maze_genetator.Maze,
-            entry: Tuple,
-            quit: Tuple
+            entry: tuple[int, int],
+            quit: tuple[int, int]
     ) -> None:
         self.app = app
         self.maze = maze
@@ -30,8 +29,8 @@ class Animator:
 
         gen_cells = maze.init_generate()
 
-        state: dict = {
-            'gen_cells': list(gen_cells),   # copie pour l'animation
+        state = {
+            'gen_cells': list(gen_cells),
             'processed': set(),
             't_last': time.time(),
             'elapsed': 0.0,
@@ -99,7 +98,7 @@ class Animator:
             maze.draw(self.entry, self.exit)
             return
 
-        state: dict = {
+        state = {
             't_last': time.time(),
             'step': 0,
             'elapsed': 0.0,

@@ -20,7 +20,7 @@ def validate_config(
         app: 'application.App',
         maze: 'maze_genetator.Maze',
         animator: 'animation.Animator',
-        entry: tuple, exit_: tuple,
+        entry: tuple[int, int], exit_: tuple[int, int],
         w: int, h: int) -> bool:
     er, ec = entry
     xr, xc = exit_

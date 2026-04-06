@@ -1,7 +1,7 @@
 import shape
 import utils
-import mlx
-from typing import Any
+import mlx  # type: ignore
+from typing import Any, Callable
 
 
 class App:
@@ -63,18 +63,23 @@ class App:
             0, 0
         )
 
-    def run(self, on_key_cb) -> None:
+    def run(self, on_key_cb: Callable[..., int]) -> None:
         self.mlx.mlx_key_hook(self.win, on_key_cb, None)
         self.mlx.mlx_hook(self.win, 33, 0, self.on_close, None)
         self.mlx.mlx_loop(self.mlx_ptr)
 
-    def run_loop_hook(self, render_cb, state: dict, on_key_cb) -> None:
+    def run_loop_hook(
+        self,
+        render_cb: Callable[..., int],
+        state: dict[str, Any],
+        on_key_cb: Callable[..., int]
+    ) -> None:
         self.mlx.mlx_loop_hook(self.mlx_ptr, render_cb, state)
         self.mlx.mlx_key_hook(self.win, on_key_cb, state)
         self.mlx.mlx_hook(self.win, 33, 0, self.on_close, None)
         self.mlx.mlx_loop(self.mlx_ptr)
 
-    def on_close(self, data) -> int:
+    def on_close(self, data: Any) -> int:
         self.mlx.mlx_loop_exit(self.mlx_ptr)
         return 0
 

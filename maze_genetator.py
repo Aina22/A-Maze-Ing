@@ -11,7 +11,7 @@ from utils import min_cols_for_42
 from utils import min_rows_for_42
 
 import application
-from typing import List, Tuple
+from typing import Any
 from collections import deque
 import shape
 import heapq
@@ -25,16 +25,16 @@ class Maze:
             rows: int,
             cols: int,
             tile: int,
-            perfect: bool
+            is_perfect: bool
     ) -> None:
         self.app = app
         self.rows = rows
         self.cols = cols
         self.tile = tile
-        self.perfect = perfect
-        self.grid: List = []
-        self.blocked: set = set()
-        self.path: List = []
+        self.perfect = is_perfect
+        self.grid: list[list[int]] = []
+        self.blocked: set[tuple[int, int]] = set()
+        self.path: list[tuple[int, int]] = []
         self.show_path: bool = True
         self.show_42 = (
             rows >= min_rows_for_42 and cols >= min_cols_for_42
@@ -45,12 +45,12 @@ class Maze:
     #  Helpers                                                          #
     # ---------------------------------------------------------------- #
 
-    def get_42_cells(self) -> set:
+    def get_42_cells(self) -> set[tuple[int, int]]:
         if not self.show_42:
             return set()
         sr = (self.rows - pattern_h) // 2
         sc = (self.cols - pattern_w) // 2
-        cells: set = set()
+        cells: set[tuple[int, int]] = set()
         for r, row in enumerate(pattern_42):
             for c, v in enumerate(row):
                 if v:
@@ -61,7 +61,7 @@ class Maze:
     #  Génération                                                       #
     # ---------------------------------------------------------------- #
 
-    def init_generate(self) -> list:
+    def init_generate(self) -> list[tuple[int, int]]:
         self.grid = [[15] * self.cols for _ in range(self.rows)]
         self.blocked = self.get_42_cells()
         self.path = []
@@ -73,9 +73,9 @@ class Maze:
 
         return steps
 
-    def _generate_perfect_dfs(self) -> list:
+    def _generate_perfect_dfs(self) -> list[tuple[int, int]]:
         """DFS itératif identique à l'ancien init_generate."""
-        start = (0, 0)
+        start: tuple[int, int] = (0, 0)
         if start in self.blocked:
             for r in range(self.rows):
                 for c in range(self.cols):
@@ -86,14 +86,14 @@ class Maze:
                     continue
                 break
 
-        visited = {start}
-        stack = [start]
-        steps = [start]
+        visited: set[tuple[int, int]] = {start}
+        stack: list[tuple[int, int]] = [start]
+        steps: list[tuple[int, int]] = [start]
         dirs = [north, south, east, west]
 
         while stack:
             r, c = stack[-1]
-            neighbors = []
+            neighbors: list[tuple[int, int, int]] = []
             for d in dirs:
                 dr, dc = delta[d]
                 nr, nc = r + dr, c + dc
@@ -125,8 +125,7 @@ class Maze:
         imperfection_ratio : proportion de murs intérieurs à supprimer
                              (0.0 = parfait, 1.0 = tout ouvert).
         """
-        # Collecte tous les murs intérieurs encore présents
-        walls = []
+        walls: list[tuple[int, int, int, int, int, int]] = []
         for r in range(self.rows):
             for c in range(self.cols):
                 if (r, c) in self.blocked:
@@ -152,9 +151,9 @@ class Maze:
     #  Voisins (partagé par les deux solvers)                           #
     # ---------------------------------------------------------------- #
 
-    def _neighbors(self, r: int, c: int) -> list:
+    def _neighbors(self, r: int, c: int) -> list[tuple[int, int]]:
         """Voisins accessibles selon les murs (utilisé par A*)."""
-        res = []
+        res: list[tuple[int, int]] = []
         for d in [north, south, east, west]:
             if not (self.grid[r][c] & d):
                 dr, dc = delta[d]
@@ -164,9 +163,9 @@ class Maze:
                     res.append((nr, nc))
         return res
 
-    def _get_neighbors_bfs(self, r: int, c: int) -> List[Tuple[int, int]]:
+    def _get_neighbors_bfs(self, r: int, c: int) -> list[tuple[int, int]]:
         """Voisins accessibles selon les murs (utilisé par BFS)."""
-        neighbors = []
+        neighbors: list[tuple[int, int]] = []
         cell = self.grid[r][c]
         if r > 0 and not (cell & north):
             neighbors.append((r - 1, c))
@@ -182,7 +181,7 @@ class Maze:
     #  Solvers                                                          #
     # ---------------------------------------------------------------- #
 
-    def solve(self, start: tuple, end: tuple) -> None:
+    def solve(self, start: tuple[int, int], end: tuple[int, int]) -> None:
         """
         Choisit automatiquement le solver :
         - BFS  si le labyrinthe est imparfait (cycles → A* moins avantageux)
@@ -193,9 +192,13 @@ class Maze:
         else:
             self._solve_astar(start, end)
 
-    def _solve_bfs(self, start: tuple, end: tuple) -> None:
-        queue: deque = deque([(start, [start])])
-        visited: set = {start}
+    def _solve_bfs(
+        self, start: tuple[int, int], end: tuple[int, int]
+    ) -> None:
+        queue: deque[tuple[tuple[int, int], list[tuple[int, int]]]] = deque(
+            [(start, [start])]
+        )
+        visited: set[tuple[int, int]] = {start}
 
         while queue:
             (r, c), path = queue.popleft()
@@ -209,19 +212,25 @@ class Maze:
 
         self.path = []
 
-    def _solve_astar(self, start: tuple, end: tuple) -> None:
+    def _solve_astar(
+        self, start: tuple[int, int], end: tuple[int, int]
+    ) -> None:
         """A* — optimal pour les labyrinthes parfaits."""
         def h(r: int, c: int) -> int:
             return abs(r - end[0]) + abs(c - end[1])
 
-        open_set = [(h(*start), start)]
-        came_from: dict = {}
-        g_score = {start: 0}
+        # Fully typed so mypy can infer heappush's _T without ambiguity
+        open_set: list[tuple[int, tuple[int, int]]] = [(h(*start), start)]
+        came_from: dict[tuple[int, int], tuple[int, int]] = {}
+        # Use int sentinel (2**31) instead of float('inf') to keep g_score
+        # typed as dict[..., int] — avoids the heappush Any-inference error
+        g_score: dict[tuple[int, int], int] = {start: 0}
+        _INF: int = 2 ** 31
 
         while open_set:
             _, current = heapq.heappop(open_set)
             if current == end:
-                path = []
+                path: list[tuple[int, int]] = []
                 while current in came_from:
                     path.append(current)
                     current = came_from[current]
@@ -230,7 +239,7 @@ class Maze:
                 return
             for nb in self._neighbors(*current):
                 tg = g_score[current] + 1
-                if tg < g_score.get(nb, float('inf')):
+                if tg < g_score.get(nb, _INF):
                     came_from[nb] = current
                     g_score[nb] = tg
                     heapq.heappush(open_set, (tg + h(*nb), nb))
@@ -278,7 +287,9 @@ class Maze:
             color=wall_color
         )
 
-    def draw_base(self, partial: bool = False, gen_state: dict = {}) -> None:
+    def draw_base(
+        self, partial: bool = False, gen_state: dict[str, Any] = {}
+    ) -> None:
         app = self.app
         tile = self.tile
         ep = max(2, tile // 8)
@@ -298,8 +309,8 @@ class Maze:
 
     def draw(
         self,
-        entry: tuple,
-        exit_: tuple,
+        entry: tuple[int, int],
+        exit_: tuple[int, int],
         path_progress: int = 0
     ) -> None:
         app = self.app
@@ -343,8 +354,8 @@ class Maze:
     def export_to_file(
         self,
         filename: str,
-        entry: tuple,
-        exit_: tuple
+        entry: tuple[int, int],
+        exit_: tuple[int, int]
     ) -> None:
         with open(filename, 'w', encoding='utf-8') as f:
             for r in range(self.rows):
@@ -357,7 +368,7 @@ class Maze:
             f.write(f"\n{entry[1]},{entry[0]}\n")
             f.write(f"{exit_[1]},{exit_[0]}\n")
             if self.path and len(self.path) > 1:
-                dir_map = {
+                dir_map: dict[tuple[int, int], str] = {
                     (-1,  0): 'N',
                     (1,  0): 'S',
                     (0,  1): 'E',
