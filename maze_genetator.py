@@ -35,7 +35,7 @@ class Maze:
         self.grid: list[list[int]] = []
         self.blocked: set[tuple[int, int]] = set()
         self.path: list[tuple[int, int]] = []
-        self.show_path: bool = True
+        self.show_path: bool = False
         self.show_42 = (
             rows >= min_rows_for_42 and cols >= min_cols_for_42
         )

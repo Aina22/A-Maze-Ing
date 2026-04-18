@@ -7,8 +7,9 @@ import sys
 
 
 def get_config(
-        ) -> tuple[int, int, tuple[int, int], tuple[int, int], str, bool]:
+) -> tuple[int, int, tuple[int, int], tuple[int, int], str, bool, bool]:
     file_conf: dict[str, str] = {}
+    config_missing = False
 
     if len(sys.argv) > 1:
         try:
@@ -20,7 +21,9 @@ def get_config(
                     key, value = line.split('=')
                     file_conf[key.strip()] = value.strip()
         except FileNotFoundError:
-            pass
+            config_missing = True
+    else:
+        config_missing = True
 
     w = int(file_conf.get('WIDTH', 50))
     h = int(file_conf.get('HEIGHT', 50))
@@ -37,18 +40,23 @@ def get_config(
     output_file = file_conf.get('OUTPUT_FILE', 'maze.txt')
     perfect_raw = file_conf.get('PERFECT', 'True')
     perfect = perfect_raw.lower() == 'true'
-    return w, h, entry_, exit_, output_file, perfect
+    return w, h, entry_, exit_, output_file, perfect, config_missing
 
 
 if __name__ == "__main__":
-    w, h, entry_, exit_, out, is_perfect = get_config()
+    w, h, entry_, exit_, out, is_perfect, config_missing = get_config()
     tile = 800 // max(w, h)
 
     app = application.App(w * tile, h * tile)
     maze = maze_genetator.Maze(
-        app, rows=h, cols=w, tile=tile, is_perfect=False
+        app, rows=h, cols=w, tile=tile, is_perfect=True
     )
     animator = animation.Animator(app, maze, entry=entry_, quit=exit_)
+
+    if config_missing:
+        animator.run_error(["CONFIG.TXT FILE", "NOT FOUND"])
+        exit(1)
+
     ctrl = controller.Controller(
         app, maze, animator, entry=entry_, exit_=exit_
     )
@@ -58,7 +66,10 @@ if __name__ == "__main__":
     if not functions.validate_config(app, maze, animator, entry_, exit_, w, h):
         exit(1)
 
-    animator.run_solve()
+    # validate_config a appele maze.solve() pour verifier la resolvabilite.
+    # On remet path a vide pour que le path ne s'affiche pas avant que
+    # l'utilisateur appuie sur 2.
+    maze.path = []
 
     maze.export_to_file(out, entry_, exit_)
     maze.draw(entry_, exit_)
