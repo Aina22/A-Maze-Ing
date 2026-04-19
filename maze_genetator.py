@@ -339,13 +339,19 @@ class Maze:
                 )
         m = tile // 5
         s = tile - 2 * m
-        # entry/exit_ sont en (x, y) = (col, row)
-        # draw_square attend (pixel_x, pixel_y) → col*tile, row*tile
         self.shape.draw_square(
-            entry[0] * tile + m, entry[1] * tile + m, s, color=0x00FF00
+            entry[0] * tile + m,
+            entry[1] * tile + m,
+            s, color=0x00FF00
         )
         self.shape.draw_square(
-            exit_[0] * tile + m, exit_[1] * tile + m, s, color=0xFF0000
+            exit_[0] * tile + m,
+            exit_[1] * tile + m,
+            s, color=0xFF0000
+        )
+        app.draw_header_footer(
+            footer_lines=["UN", "Deux", "Trois", "Quatre"],
+            footer_h=app.h - self.rows * self.tile
         )
         app.show()
 

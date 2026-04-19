@@ -45,7 +45,7 @@ def validate_config(
 
     # --- Dans un mur (blocked) --- blocked stocke en (row, col) = (y, x)
     entry_rc = (er, ec)
-    exit_rc  = (xr, xc)
+    exit_rc = (xr, xc)
     wall_errors: list[str] = []
     if entry_rc in blocked:
         wall_errors.append("ENTRY IS IN A WALL")

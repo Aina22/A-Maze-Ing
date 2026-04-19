@@ -5,6 +5,7 @@ import math
 import utils
 
 from functions import lerp_color
+from typing import Any
 
 
 class Animator:
@@ -37,7 +38,7 @@ class Animator:
             'done': False,
         }
 
-        def render(s: dict) -> int:
+        def render(s: dict[str, Any]) -> int:
             if s['done']:
                 return 0
             now = time.time()
@@ -68,7 +69,7 @@ class Animator:
                 app.mlx.mlx_loop_exit(app.mlx_ptr)
             return 0
 
-        def on_key(keycode: int, s: dict) -> int:
+        def on_key(keycode: int, s: dict[str, Any]) -> int:
             if keycode in [65307, 52, 65430]:
                 app.quit()
             return 0
@@ -106,7 +107,7 @@ class Animator:
             'done': False,
         }
 
-        def render(s: dict) -> int:
+        def render(s: dict[str, Any]) -> int:
             if s['done']:
                 return 0
             now = time.time()
@@ -124,7 +125,7 @@ class Animator:
                 app.mlx.mlx_loop_exit(app.mlx_ptr)
             return 0
 
-        def on_key(keycode: int, s: dict) -> int:
+        def on_key(keycode: int, s: dict[str, Any]) -> int:
             if keycode in [65307, 52, 65430]:
                 app.quit()
             return 0
@@ -137,7 +138,7 @@ class Animator:
         cx = app.w // 2
         cy = app.h // 2
 
-        state: dict = {
+        state: dict[str, Any] = {
             't_last': time.time(),
             'elapsed': 0.0,
             'done': False,
@@ -147,7 +148,7 @@ class Animator:
         total_h = line_h * len(lines)
         start_y = cy - total_h // 2 + line_h // 2
 
-        def render(s: dict) -> int:
+        def render(s: dict[str, Any]) -> int:
             if s['done']:
                 return 0
             now = time.time()
@@ -189,7 +190,7 @@ class Animator:
             app.show()
             return 0
 
-        def on_key(keycode: int, s: dict) -> int:
+        def on_key(keycode: int, s: dict[str, Any]) -> int:
             # N'importe quelle touche ferme
             s['done'] = True
             app.mlx.mlx_loop_exit(app.mlx_ptr)

@@ -36,15 +36,26 @@ def get_config(
     )
     output_file = file_conf.get('OUTPUT_FILE', 'maze.txt')
     perfect_raw = file_conf.get('PERFECT', 'True')
-    perfect = perfect_raw.lower() == 'true'
+    perfect = perfect_raw.lower() == 'false'
     return w, h, entry_, exit_, output_file, perfect
 
 
 if __name__ == "__main__":
     w, h, entry_, exit_, out, is_perfect = get_config()
-    tile = 800 // max(w, h)
 
-    app = application.App(w * tile, h * tile)
+    # ── Layout ──────────────────────────────────────────────────────── #
+    FOOTER_H = 30   # pixels réservés en bas   (contrôles)
+
+    WIN_SIZE = 800                          # taille de référence de la fenêtre
+    maze_area = WIN_SIZE - FOOTER_H - 2
+    tile = maze_area // max(w, h)       # tile calculé sur la zone utile
+
+    maze_px_w = (w * tile) - 2  # largeur  réelle du maze en pixels
+    maze_px_h = (h * tile) - 2  # hauteur  réelle du maze en pixels
+    win_w = maze_px_w + 2      # fenêtre  = maze + marges latérales
+    win_h = maze_px_h + FOOTER_H + 2
+
+    app = application.App(win_w, win_h)
     maze = maze_genetator.Maze(
         app, rows=h, cols=w, tile=tile, is_perfect=False
     )

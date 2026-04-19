@@ -95,3 +95,22 @@ class App:
         idx = self.WALL_COLORS.index(self.wall_color) \
               if self.wall_color in self.WALL_COLORS else 0
         self.wall_color = self.WALL_COLORS[(idx + 1) % len(self.WALL_COLORS)]
+
+    def draw_header_footer(
+        self,
+        footer_lines: list[str],
+        footer_h: int
+    ) -> None:
+        """Dessine le titre centré en haut et les infos en bas."""
+
+        # ── Footer ──
+        sep_y = self.h - footer_h
+        for x in range(self.w):
+            self.put_pixel(x, sep_y, self.wall_color)
+
+        # textes footer répartis horizontalement
+        n = len(footer_lines)
+        for i, text in enumerate(footer_lines):
+            fx = self.w * (i + 1) // (n + 1)
+            fy = sep_y + footer_h // 2
+            self.draw_text(text, fx, fy, 0x888888, scale=1)
