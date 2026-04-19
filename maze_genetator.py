@@ -35,7 +35,7 @@ class Maze:
         self.grid: list[list[int]] = []
         self.blocked: set[tuple[int, int]] = set()
         self.path: list[tuple[int, int]] = []
-        self.show_path: bool = False
+        self.show_path: bool = True
         self.show_42 = (
             rows >= min_rows_for_42 and cols >= min_cols_for_42
         )
@@ -339,11 +339,13 @@ class Maze:
                 )
         m = tile // 5
         s = tile - 2 * m
+        # entry/exit_ sont en (x, y) = (col, row)
+        # draw_square attend (pixel_x, pixel_y) → col*tile, row*tile
         self.shape.draw_square(
-            entry[1] * tile + m, entry[0] * tile + m, s, color=0x00FF00
+            entry[0] * tile + m, entry[1] * tile + m, s, color=0x00FF00
         )
         self.shape.draw_square(
-            exit_[1] * tile + m, exit_[0] * tile + m, s, color=0xFF0000
+            exit_[0] * tile + m, exit_[1] * tile + m, s, color=0xFF0000
         )
         app.show()
 
@@ -365,8 +367,9 @@ class Maze:
                     lo = self.grid[r][c + 1] & 0xF if c + 1 < self.cols else 0
                     row_bytes.append(f"{hi:X}{lo:X}")
                 f.write(''.join(row_bytes) + '\n')
-            f.write(f"\n{entry[1]},{entry[0]}\n")
-            f.write(f"{exit_[1]},{exit_[0]}\n")
+            # entry/exit_ sont en (x, y) = (col, row) → on exporte x,y
+            f.write(f"\n{entry[0]},{entry[1]}\n")
+            f.write(f"{exit_[0]},{exit_[1]}\n")
             if self.path and len(self.path) > 1:
                 dir_map: dict[tuple[int, int], str] = {
                     (-1,  0): 'N',

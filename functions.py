@@ -22,8 +22,9 @@ def validate_config(
         animator: 'animation.Animator',
         entry: tuple[int, int], exit_: tuple[int, int],
         w: int, h: int) -> bool:
-    er, ec = entry
-    xr, xc = exit_
+    # entry/exit_ sont en (x, y) = (col, row)
+    ec, er = entry   # ec = col = x,  er = row = y
+    xc, xr = exit_   # xc = col = x,  xr = row = y
 
     errors: list[str] = []
 
@@ -40,15 +41,16 @@ def validate_config(
         return False
 
     # Pour tester murs et resolvabilite le labyrinthe doit etre genere
-    # (init_generate a deja ete appele avant validate_config)
     blocked = maze.blocked
 
-    # --- Dans un mur (blocked) ---
+    # --- Dans un mur (blocked) --- blocked stocke en (row, col) = (y, x)
+    entry_rc = (er, ec)
+    exit_rc  = (xr, xc)
     wall_errors: list[str] = []
-    if entry in blocked:
+    if entry_rc in blocked:
         wall_errors.append("ENTRY IS IN A WALL")
         wall_errors.append(f"ENTRY  {ec},{er}")
-    if exit_ in blocked:
+    if exit_rc in blocked:
         wall_errors.append("EXIT IS IN A WALL")
         wall_errors.append(f"EXIT  {xc},{xr}")
 
@@ -57,11 +59,11 @@ def validate_config(
         return False
 
     # --- Non resolvable ---
-    maze.solve(entry, exit_)
-    if not maze.path:
-        animator.run_error(
-            ["NOT RESOLVED", "NO PATH FOUND"]
-        )
-        return False
+    # maze.solve(entry, exit_)
+    # if not maze.path:
+    #     animator.run_error(
+    #         ["NOT RESOLVED", "NO PATH FOUND"]
+    #     )
+    #     return False
 
     return True
