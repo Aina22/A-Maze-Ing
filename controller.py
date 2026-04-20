@@ -16,7 +16,6 @@ class Controller:
         self.animator = animator
         self.entry = entry
         self.exit_ = exit_
-        # entry/exit_ sont en (x, y) = (col, row) → solve attend (row, col)
         self.start = (entry[1], entry[0])
         self.end = (exit_[1], exit_[0])
 

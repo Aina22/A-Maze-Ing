@@ -91,7 +91,6 @@ class Animator:
         app.draw_text("SOLVING...", cx, cy, wc, scale=2)
         app.show()
 
-        # entry/exit sont en (x, y) = (col, row) → solve attend (row, col)
         start = (self.entry[1], self.entry[0])
         end = (self.exit[1], self.exit[0])
         maze.solve(start, end)
@@ -144,7 +143,7 @@ class Animator:
             'done': False,
         }
 
-        line_h = utils.font_h * 2 + 6          # scale=2 => 16px + 6 espacement
+        line_h = utils.font_h * 2 + 6
         total_h = line_h * len(lines)
         start_y = cy - total_h // 2 + line_h // 2
 
@@ -157,7 +156,6 @@ class Animator:
 
             app.clear()
 
-            # Fond rouge sombre
             pad = 20
             bw = app.w - pad * 2
             bh = total_h + pad * 2
@@ -167,7 +165,6 @@ class Animator:
                 for dx in range(bw):
                     app.put_pixel(bx + dx, by + dy, 0x330000)
 
-            # Bordure rouge vif clignotante
             alpha = (math.sin(s['elapsed'] * math.pi * 3) + 1) / 2
             border = lerp_color(0x660000, 0xFF0000, alpha)
             for dx in range(bw):
@@ -177,7 +174,6 @@ class Animator:
                 app.put_pixel(bx,          by + dy, border)
                 app.put_pixel(bx + bw - 1, by + dy, border)
 
-            # Texte des lignes
             text_color = lerp_color(0xAA0000, 0xFF4444, alpha)
             for i, line in enumerate(lines):
                 app.draw_text(
@@ -191,7 +187,6 @@ class Animator:
             return 0
 
         def on_key(keycode: int, s: dict[str, Any]) -> int:
-            # N'importe quelle touche ferme
             s['done'] = True
             app.mlx.mlx_loop_exit(app.mlx_ptr)
             return 0

@@ -41,9 +41,6 @@ class Maze:
         )
         self.shape = shape.Shape(app)
 
-    # ---------------------------------------------------------------- #
-    #  Helpers                                                          #
-    # ---------------------------------------------------------------- #
 
     def get_42_cells(self) -> set[tuple[int, int]]:
         if not self.show_42:
@@ -57,9 +54,6 @@ class Maze:
                     cells.add((sr + r, sc + c))
         return cells
 
-    # ---------------------------------------------------------------- #
-    #  Génération                                                       #
-    # ---------------------------------------------------------------- #
 
     def init_generate(self) -> list[tuple[int, int]]:
         self.grid = [[15] * self.cols for _ in range(self.rows)]
@@ -147,9 +141,6 @@ class Maze:
             self.grid[r][c] &= ~d_curr
             self.grid[r + dr][c + dc] &= ~d_opp
 
-    # ---------------------------------------------------------------- #
-    #  Voisins (partagé par les deux solvers)                           #
-    # ---------------------------------------------------------------- #
 
     def _neighbors(self, r: int, c: int) -> list[tuple[int, int]]:
         """Voisins accessibles selon les murs (utilisé par A*)."""
@@ -177,9 +168,6 @@ class Maze:
             neighbors.append((r, c - 1))
         return neighbors
 
-    # ---------------------------------------------------------------- #
-    #  Solvers                                                          #
-    # ---------------------------------------------------------------- #
 
     def solve(self, start: tuple[int, int], end: tuple[int, int]) -> None:
         """
@@ -219,11 +207,8 @@ class Maze:
         def h(r: int, c: int) -> int:
             return abs(r - end[0]) + abs(c - end[1])
 
-        # Fully typed so mypy can infer heappush's _T without ambiguity
         open_set: list[tuple[int, tuple[int, int]]] = [(h(*start), start)]
         came_from: dict[tuple[int, int], tuple[int, int]] = {}
-        # Use int sentinel (2**31) instead of float('inf') to keep g_score
-        # typed as dict[..., int] — avoids the heappush Any-inference error
         g_score: dict[tuple[int, int], int] = {start: 0}
         _INF: int = 2 ** 31
 
@@ -246,9 +231,6 @@ class Maze:
 
         self.path = []
 
-    # ---------------------------------------------------------------- #
-    #  Rendu                                                            #
-    # ---------------------------------------------------------------- #
 
     def _42_colors(self, wc: int) -> tuple[int, int]:
         r_ = ((wc >> 16) & 0xFF) // 7
@@ -350,14 +332,11 @@ class Maze:
             s, color=0xFF0000
         )
         app.draw_header_footer(
-            footer_lines=["UN", "Deux", "Trois", "Quatre"],
+            footer_lines=["1.REGEN", "2.PATH", "3.COLOR", "4.QUIT"],
             footer_h=app.h - self.rows * self.tile
         )
         app.show()
 
-    # ---------------------------------------------------------------- #
-    #  Export vers fichier texte                                        #
-    # ---------------------------------------------------------------- #
 
     def export_to_file(
         self,
@@ -373,7 +352,6 @@ class Maze:
                     lo = self.grid[r][c + 1] & 0xF if c + 1 < self.cols else 0
                     row_bytes.append(f"{hi:X}{lo:X}")
                 f.write(''.join(row_bytes) + '\n')
-            # entry/exit_ sont en (x, y) = (col, row) → on exporte x,y
             f.write(f"\n{entry[0]},{entry[1]}\n")
             f.write(f"{exit_[0]},{exit_[1]}\n")
             if self.path and len(self.path) > 1:

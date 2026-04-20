@@ -22,13 +22,11 @@ def validate_config(
         animator: 'animation.Animator',
         entry: tuple[int, int], exit_: tuple[int, int],
         w: int, h: int) -> bool:
-    # entry/exit_ sont en (x, y) = (col, row)
-    ec, er = entry   # ec = col = x,  er = row = y
-    xc, xr = exit_   # xc = col = x,  xr = row = y
+    ec, er = entry
+    xc, xr = exit_
 
     errors: list[str] = []
 
-    # --- Hors limites ---
     if not (0 <= er < h and 0 <= ec < w):
         errors.append("ENTRY OUT OF BOUNDS")
         errors.append(f"GOT  {ec},{er}  MAX {w-1},{h-1}")
@@ -40,10 +38,8 @@ def validate_config(
         animator.run_error(errors)
         return False
 
-    # Pour tester murs et resolvabilite le labyrinthe doit etre genere
     blocked = maze.blocked
 
-    # --- Dans un mur (blocked) --- blocked stocke en (row, col) = (y, x)
     entry_rc = (er, ec)
     exit_rc = (xr, xc)
     wall_errors: list[str] = []

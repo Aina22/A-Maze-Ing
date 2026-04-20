@@ -87,8 +87,16 @@ class App:
         self.mlx.mlx_loop_exit(self.mlx_ptr)
 
     WALL_COLORS = [
-        0xFF00AA, 0x00FFD0, 0xFFD700, 0x00FF66,
-        0xBF00FF, 0x00EEFF, 0xFFFFFF,
+        0x0088FF,
+        0xFF0055,
+        0xFF4400,
+        0xAAFF00,
+        0x00FFAA,
+        0x6600FF,
+        0xFF00CC,
+        0xFFAA00,
+        0x00FFFF,
+        0xFF3333,
     ]
 
     def cycle_wall_color(self) -> None:
@@ -103,14 +111,12 @@ class App:
     ) -> None:
         """Dessine le titre centré en haut et les infos en bas."""
 
-        # ── Footer ──
         sep_y = self.h - footer_h
         for x in range(self.w):
             self.put_pixel(x, sep_y, self.wall_color)
 
-        # textes footer répartis horizontalement
         n = len(footer_lines)
         for i, text in enumerate(footer_lines):
             fx = self.w * (i + 1) // (n + 1)
             fy = sep_y + footer_h // 2
-            self.draw_text(text, fx, fy, 0x888888, scale=1)
+            self.draw_text(text, fx, fy, self.wall_color, scale=1)
