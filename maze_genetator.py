@@ -377,14 +377,15 @@ class Maze:
         exit_: tuple[int, int]
     ) -> None:
         with open(filename, 'w', encoding='utf-8') as f:
+            # CORRECTION: 1 chiffre hexadécimal par cellule (pas 2)
             for r in range(self.rows):
-                row_bytes = []
-                for c in range(0, self.cols, 2):
-                    hi = self.grid[r][c] & 0xF
-                    lo = self.grid[r][c + 1] & 0xF if c + 1 < self.cols else 0
-                    row_bytes.append(f"{hi:X}{lo:X}")
-                f.write(''.join(row_bytes) + '\n')
-            f.write(f"\n{entry[0]},{entry[1]}\n")
+                row_digits = []
+                for c in range(self.cols):
+                    cell = self.grid[r][c] & 0xF
+                    row_digits.append(f"{cell:X}")
+                f.write(''.join(row_digits) + '\n')
+            f.write("\n")
+            f.write(f"{entry[0]},{entry[1]}\n")
             f.write(f"{exit_[0]},{exit_[1]}\n")
             if self.path and len(self.path) > 1:
                 dir_map: dict[tuple[int, int], str] = {

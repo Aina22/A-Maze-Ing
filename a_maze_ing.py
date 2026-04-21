@@ -20,7 +20,12 @@ def import_to_file(
                     key, value = line.split('=')
                     file_conf[key.strip()] = value.strip()
         except FileNotFoundError:
-            pass
+            print(f"Error: File '{sys.argv[1]}' not found.")
+            sys.exit(1)
+    else:
+        print("Error: No configuration file provided.")
+        print("Usage: python3 a_maze_ing.py config.txt")
+        sys.exit(1)
 
     w = int(file_conf.get('WIDTH', 50))
     h = int(file_conf.get('HEIGHT', 50))
@@ -65,7 +70,7 @@ if __name__ == "__main__":
     )
     animator = animation.Animator(app, maze, entry=entry_, quit=exit_)
     ctrl = controller.Controller(
-        app, maze, animator, entry=entry_, exit_=exit_
+        app, maze, animator, entry=entry_, exit_=exit_, output_file=output
     )
 
     animator.run_generate()
@@ -73,8 +78,7 @@ if __name__ == "__main__":
     if not functions.validate_config(app, maze, animator, entry_, exit_, w, h):
         exit(1)
 
-    maze.path = []
+    # Résoudre et exporter le labyrinthe initial
+    ctrl._export_and_draw()
 
-    maze.export_to_file(output, entry_, exit_)
-    maze.draw(entry_, exit_)
     app.run(ctrl.on_key)

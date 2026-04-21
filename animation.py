@@ -56,14 +56,29 @@ class Animator:
             entry: tuple[int, int],
             exit_: tuple[int, int]
     ) -> None:
+        """Dessine les carrés d'entrée (vert) et de sortie (rouge).
+
+        entry et exit_ sont au format (col, row) comme dans maze.draw().
+        """
         tile = self.maze.tile
         m = tile // 5
         s = tile - 2 * m
+        # CORRECTION: entry[0]=col=x, entry[1]=row=y
         self.maze.shape.draw_square(
-            entry[1] * tile + m, entry[0] * tile + m, s, color=0x00FF00
+            entry[0] * tile + m, entry[1] * tile + m, s, color=0x00FF00
         )
         self.maze.shape.draw_square(
-            exit_[1] * tile + m, exit_[0] * tile + m, s, color=0xFF0000
+            exit_[0] * tile + m, exit_[1] * tile + m, s, color=0xFF0000
+        )
+
+    def _draw_footer(self) -> None:
+        """Dessine le footer avec les commandes."""
+        app = self.app
+        maze = self.maze
+        footer_h = app.h - maze.rows * maze.tile
+        app.draw_footer(
+            footer_lines=["1.REGEN", "2.PATH", "3.COLOR", "4.QUIT"],
+            footer_h=footer_h
         )
 
     def _draw_full_path(
@@ -148,8 +163,9 @@ class Animator:
         path_color_start = 0x00FFFF
         path_color_end = 0xFF8800
 
-        start = (self.entry[0], self.entry[1])
-        end = (self.exit[0],  self.exit[1])
+        # CORRECTION: coordonnées (row, col) pour solve()
+        start = (self.entry[1], self.entry[0])
+        end = (self.exit[1], self.exit[0])
         maze.solve(start, end)
 
         if not maze.path:
@@ -163,6 +179,7 @@ class Animator:
 
         maze.draw_base()
         self._draw_entry_exit(self.entry, self.exit)
+        self._draw_footer()
         app.show()
 
         state: dict[str, Any] = {
@@ -192,6 +209,7 @@ class Animator:
                     )
 
                 self._draw_entry_exit(self.entry, self.exit)
+                self._draw_footer()
                 app.show()
                 s['step'] = new_step
 
@@ -222,6 +240,7 @@ class Animator:
             line_thickness, path_color_start, path_color_end
         )
         self._draw_entry_exit(self.entry, self.exit)
+        self._draw_footer()
         app.show()
 
     def run_error(self, lines: list[str]) -> None:
