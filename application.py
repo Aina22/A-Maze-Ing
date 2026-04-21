@@ -104,7 +104,7 @@ class App:
               if self.wall_color in self.WALL_COLORS else 0
         self.wall_color = self.WALL_COLORS[(idx + 1) % len(self.WALL_COLORS)]
 
-    def draw_header_footer(
+    def draw_footer(
         self,
         footer_lines: list[str],
         footer_h: int

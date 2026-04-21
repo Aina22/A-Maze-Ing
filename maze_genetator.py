@@ -35,12 +35,11 @@ class Maze:
         self.grid: list[list[int]] = []
         self.blocked: set[tuple[int, int]] = set()
         self.path: list[tuple[int, int]] = []
-        self.show_path: bool = True
+        self.show_path: bool = False
         self.show_42 = (
             rows >= min_rows_for_42 and cols >= min_cols_for_42
         )
         self.shape = shape.Shape(app)
-
 
     def get_42_cells(self) -> set[tuple[int, int]]:
         if not self.show_42:
@@ -53,7 +52,6 @@ class Maze:
                 if v:
                     cells.add((sr + r, sc + c))
         return cells
-
 
     def init_generate(self) -> list[tuple[int, int]]:
         self.grid = [[15] * self.cols for _ in range(self.rows)]
@@ -141,7 +139,6 @@ class Maze:
             self.grid[r][c] &= ~d_curr
             self.grid[r + dr][c + dc] &= ~d_opp
 
-
     def _neighbors(self, r: int, c: int) -> list[tuple[int, int]]:
         """Voisins accessibles selon les murs (utilisé par A*)."""
         res: list[tuple[int, int]] = []
@@ -167,7 +164,6 @@ class Maze:
         if c > 0 and not (cell & west):
             neighbors.append((r, c - 1))
         return neighbors
-
 
     def solve(self, start: tuple[int, int], end: tuple[int, int]) -> None:
         """
@@ -230,7 +226,6 @@ class Maze:
                     heapq.heappush(open_set, (tg + h(*nb), nb))
 
         self.path = []
-
 
     def _42_colors(self, wc: int) -> tuple[int, int]:
         r_ = ((wc >> 16) & 0xFF) // 7
@@ -305,20 +300,58 @@ class Maze:
             for c in range(self.cols):
                 self.draw_cell(r, c, wc, dark, mid, ep)
         if self.show_path and self.path:
-            pt = max(2, tile // 3)
-            off = (tile - pt) // 2
+            path_color_start = 0x00FFFF
+            path_color_end = 0xFF8800
+            line_thickness = max(2, tile // 4)
             if path_progress != 0:
                 path_to_draw = self.path[:path_progress]
             else:
                 path_to_draw = self.path
-            for pr, pc in path_to_draw:
-                self.shape.draw_rect(
-                    pc * tile + off,
-                    pr * tile + off,
-                    pt,
-                    pt,
-                    0xFFFF00
-                )
+            total = len(path_to_draw)
+
+            def _lerp_color(a: int, b: int, t: float) -> int:
+                r = int(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t)
+                g = int(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t)
+                bv = int(((a >> 0) & 0xFF) * (1 - t) + ((b >> 0) & 0xFF) * t)
+                return (r << 16) | (g << 8) | bv
+
+            def _cell_center(row: int, col: int) -> tuple[int, int]:
+                return col * tile + tile // 2, row * tile + tile // 2
+
+            def _draw_thick_line(
+                x0: int, y0: int, x1: int, y1: int,
+                thickness: int, color: int
+            ) -> None:
+                dx = abs(x1 - x0)
+                dy = abs(y1 - y0)
+                sx = 1 if x0 < x1 else -1
+                sy = 1 if y0 < y1 else -1
+                err = dx - dy
+                half = thickness // 2
+                x, y = x0, y0
+                while True:
+                    for ty in range(-half, half + 1):
+                        for tx in range(-half, half + 1):
+                            app.put_pixel(x + tx, y + ty, color)
+                    if x == x1 and y == y1:
+                        break
+                    e2 = 2 * err
+                    if e2 > -dy:
+                        err -= dy
+                        x += sx
+                    if e2 < dx:
+                        err += dx
+                        y += sy
+
+            for i in range(1, total):
+                t = i / max(total - 1, 1)
+                color = _lerp_color(path_color_start, path_color_end, t)
+                r0, c0 = path_to_draw[i - 1]
+                r1, c1 = path_to_draw[i]
+                x0, y0 = _cell_center(r0, c0)
+                x1, y1 = _cell_center(r1, c1)
+                _draw_thick_line(x0, y0, x1, y1, line_thickness, color)
+
         m = tile // 5
         s = tile - 2 * m
         self.shape.draw_square(
@@ -331,12 +364,11 @@ class Maze:
             exit_[1] * tile + m,
             s, color=0xFF0000
         )
-        app.draw_header_footer(
+        app.draw_footer(
             footer_lines=["1.REGEN", "2.PATH", "3.COLOR", "4.QUIT"],
             footer_h=app.h - self.rows * self.tile
         )
         app.show()
-
 
     def export_to_file(
         self,

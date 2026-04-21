@@ -6,7 +6,7 @@ import functions
 import sys
 
 
-def get_config(
+def import_to_file(
         ) -> tuple[int, int, tuple[int, int], tuple[int, int], str, bool]:
     file_conf: dict[str, str] = {}
 
@@ -46,7 +46,7 @@ def get_config(
 
 
 if __name__ == "__main__":
-    w, h, entry_, exit_, output, is_perfect = get_config()
+    w, h, entry_, exit_, output, is_perfect = import_to_file()
 
     footer_h = 30
 
@@ -61,7 +61,7 @@ if __name__ == "__main__":
 
     app = application.App(win_w, win_h)
     maze = maze_genetator.Maze(
-        app, rows=h, cols=w, tile=tile, is_perfect=False
+        app, rows=h, cols=w, tile=tile, is_perfect=is_perfect
     )
     animator = animation.Animator(app, maze, entry=entry_, quit=exit_)
     ctrl = controller.Controller(
@@ -73,7 +73,7 @@ if __name__ == "__main__":
     if not functions.validate_config(app, maze, animator, entry_, exit_, w, h):
         exit(1)
 
-    animator.run_solve()
+    maze.path = []
 
     maze.export_to_file(output, entry_, exit_)
     maze.draw(entry_, exit_)

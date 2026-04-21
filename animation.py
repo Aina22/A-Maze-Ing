@@ -21,6 +21,69 @@ class Animator:
         self.entry = entry
         self.exit = quit
 
+    def _cell_center(self, row: int, col: int) -> tuple[int, int]:
+        tile = self.maze.tile
+        return col * tile + tile // 2, row * tile + tile // 2
+
+    def _draw_thick_line(
+            self, x0: int, y0: int, x1: int, y1: int,
+            thickness: int, color: int
+    ) -> None:
+        app = self.app
+        dx = abs(x1 - x0)
+        dy = abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        err = dx - dy
+        half = thickness // 2
+        x, y = x0, y0
+        while True:
+            for ty in range(-half, half + 1):
+                for tx in range(-half, half + 1):
+                    app.put_pixel(x + tx, y + ty, color)
+            if x == x1 and y == y1:
+                break
+            e2 = 2 * err
+            if e2 > -dy:
+                err -= dy
+                x += sx
+            if e2 < dx:
+                err += dx
+                y += sy
+
+    def _draw_entry_exit(
+            self,
+            entry: tuple[int, int],
+            exit_: tuple[int, int]
+    ) -> None:
+        tile = self.maze.tile
+        m = tile // 5
+        s = tile - 2 * m
+        self.maze.shape.draw_square(
+            entry[1] * tile + m, entry[0] * tile + m, s, color=0x00FF00
+        )
+        self.maze.shape.draw_square(
+            exit_[1] * tile + m, exit_[0] * tile + m, s, color=0xFF0000
+        )
+
+    def _draw_full_path(
+            self,
+            path: list[tuple[int, int]],
+            progress: int,
+            line_thickness: int,
+            color_start: int,
+            color_end: int
+    ) -> None:
+        total = len(path)
+        for i in range(1, min(progress, total)):
+            t = i / max(total - 1, 1)
+            color = lerp_color(color_start, color_end, t)
+            r0, c0 = path[i - 1]
+            r1, c1 = path[i]
+            x0, y0 = self._cell_center(r0, c0)
+            x1, y1 = self._cell_center(r1, c1)
+            self._draw_thick_line(x0, y0, x1, y1, line_thickness, color)
+
     def run_generate(self) -> None:
         app = self.app
         maze = self.maze
@@ -30,7 +93,7 @@ class Animator:
 
         gen_cells = maze.init_generate()
 
-        state = {
+        state: dict[str, Any] = {
             'gen_cells': list(gen_cells),
             'processed': set(),
             't_last': time.time(),
@@ -73,53 +136,66 @@ class Animator:
             if keycode in [65307, 52, 65430]:
                 app.quit()
             return 0
+
         app.run_loop_hook(render, state, on_key)
 
     def run_solve(self) -> None:
         app = self.app
         maze = self.maze
-        wc = app.wall_color
-        cx = app.w // 2
-        cy = app.h // 2
+        tile = maze.tile
 
-        maze.draw_base()
-        ow, oh = app.w * 2 // 3, 60
-        ox, oy = cx - ow // 2, cy - oh // 2
-        for dy in range(oh):
-            for dx in range(ow):
-                app.put_pixel(ox + dx, oy + dy, 0x000000)
-        app.draw_text("SOLVING...", cx, cy, wc, scale=2)
-        app.show()
+        line_thickness = max(2, tile // 4)
+        path_color_start = 0x00FFFF
+        path_color_end = 0xFF8800
 
-        start = (self.entry[1], self.entry[0])
-        end = (self.exit[1], self.exit[0])
+        start = (self.entry[0], self.entry[1])
+        end = (self.exit[0],  self.exit[1])
         maze.solve(start, end)
 
         if not maze.path:
             maze.draw(self.entry, self.exit)
             return
 
-        state = {
-            't_last': time.time(),
-            'step': 0,
-            'elapsed': 0.0,
-            'done': False,
+        path = maze.path
+        total_steps = len(path)
+
+        segments_per_sec = max(30, total_steps / 1.5)
+
+        maze.draw_base()
+        self._draw_entry_exit(self.entry, self.exit)
+        app.show()
+
+        state: dict[str, Any] = {
+            't_start': time.time(),
+            'step':    0,
+            'done':    False,
         }
 
         def render(s: dict[str, Any]) -> int:
             if s['done']:
                 return 0
-            now = time.time()
-            dt = min(now - s['t_last'], 0.02)
-            s['t_last'] = now
-            s['elapsed'] += dt
-            steps_due = int(s['elapsed'] / utils.solve_step_delay)
-            if s['step'] < len(maze.path):
-                new_step = min(steps_due, len(maze.path))
-                if new_step > s['step']:
-                    s['step'] = new_step
-                    maze.draw(self.entry, self.exit, path_progress=s['step'])
-            if s['step'] >= len(maze.path):
+
+            elapsed = time.time() - s['t_start']
+            new_step = min(int(elapsed * segments_per_sec) + 1, total_steps)
+
+            if new_step > s['step']:
+                # Dessiner uniquement les segments nouveaux
+                for i in range(max(s['step'], 1), new_step):
+                    t = i / max(total_steps - 1, 1)
+                    color = lerp_color(path_color_start, path_color_end, t)
+                    r0, c0 = path[i - 1]
+                    r1, c1 = path[i]
+                    x0, y0 = self._cell_center(r0, c0)
+                    x1, y1 = self._cell_center(r1, c1)
+                    self._draw_thick_line(
+                        x0, y0, x1, y1, line_thickness, color
+                    )
+
+                self._draw_entry_exit(self.entry, self.exit)
+                app.show()
+                s['step'] = new_step
+
+            if s['step'] >= total_steps:
                 s['done'] = True
                 app.mlx.mlx_loop_exit(app.mlx_ptr)
             return 0
@@ -129,8 +205,24 @@ class Animator:
                 app.quit()
             return 0
 
-        maze.draw(self.entry, self.exit, path_progress=0)
         app.run_loop_hook(render, state, on_key)
+
+    def draw_solved(self) -> None:
+        app = self.app
+        maze = self.maze
+        tile = maze.tile
+
+        line_thickness = max(2, tile // 4)
+        path_color_start = 0x00FFFF
+        path_color_end = 0xFF8800
+
+        maze.draw_base()
+        self._draw_full_path(
+            maze.path, len(maze.path),
+            line_thickness, path_color_start, path_color_end
+        )
+        self._draw_entry_exit(self.entry, self.exit)
+        app.show()
 
     def run_error(self, lines: list[str]) -> None:
         app = self.app
@@ -138,9 +230,9 @@ class Animator:
         cy = app.h // 2
 
         state: dict[str, Any] = {
-            't_last': time.time(),
+            't_last':  time.time(),
             'elapsed': 0.0,
-            'done': False,
+            'done':    False,
         }
 
         line_h = utils.font_h * 2 + 6
